@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>HOMAT Smart Home</title>
+    <style>
+        /* ============================================================
+           RESET & BASE
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            margin: 0;
+            background: #0a0a12;
+            background-image: 
+                radial-gradient(ellipse at 10% 20%, rgba(10, 132, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(100, 50, 255, 0.10) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.9) 0%, transparent 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.1), transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.08), transparent),
+                radial-gradient(2px 2px at 50px 160px, rgba(255,255,255,0.12), transparent),
+                radial-gradient(2px 2px at 90px 40px, rgba(255,255,255,0.06), transparent),
+                radial-gradient(2px 2px at 130px 80px, rgba(255,255,255,0.10), transparent),
+                radial-gradient(2px 2px at 160px 30px, rgba(255,255,255,0.07), transparent);
+            background-size: 200px 200px;
+            pointer-events: none;
+            z-index: 0;
+            animation: twinkle 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* ============================================================
+           CONTAINER - GLASSMORPHISM
+           ============================================================ */
+        .container {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(20, 20, 30, 0.65);
+            backdrop-filter: blur(20px) saturate(1.8);
+            -webkit-backdrop-filter: blur(20px) saturate(1.8);
+            border-radius: 32px;
+            padding: 28px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        /* Glass reflection effect */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 32px;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.05) 0%,
+                transparent 40%,
+                transparent 60%,
+                rgba(255, 255, 255, 0.02) 100%
+            );
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-left .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, rgba(10, 132, 255, 0.2), rgba(100, 50, 255, 0.1));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .header-left h1 {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #64b5f6, #0a84ff, #7c4dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.3px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .status-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .status-badge.connected {
+            background: rgba(76, 175, 80, 0.15);
+            color: #4caf50;
+            border-color: rgba(76, 175, 80, 0.15);
+        }
+
+        .status-badge.connected .dot {
+            background: #4caf50;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        .status-badge.disconnected {
+            background: rgba(244, 67, 54, 0.12);
+            color: #ef5350;
+            border-color: rgba(244, 67, 54, 0.1);
+        }
+
+        .status-badge.disconnected .dot {
+            background: #ef5350;
+        }
+
+        .status-badge.connecting {
+            background: rgba(255, 193, 7, 0.12);
+            color: #ffc107;
+            border-color: rgba(255, 193, 7, 0.1);
+        }
+
+        .status-badge.connecting .dot {
+            background: #ffc107;
+            animation: pulse-dot 0.8s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.7); }
+        }
+
+        /* ============================================================
+           CONNECT BUTTON - GLASS
+           ============================================================ */
+        .connect-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            letter-spacing: 0.3px;
+        }
+
+        .connect-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 16px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        .connect-btn.connect {
+            background: linear-gradient(135deg, rgba(10, 132, 255, 0.8), rgba(10, 84, 200, 0.6));
+            color: #fff;
+            box-shadow: 0 4px 30px rgba(10, 132, 255, 0.25);
+        }
+
+        .connect-btn.connect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 40px rgba(10, 132, 255, 0.35);
+        }
+
+        .connect-btn.connect:active {
+            transform: translateY(0px) scale(0.98);
+        }
+
+        .connect-btn.disconnect {
+            background: linear-gradient(135deg, rgba(239, 83, 80, 0.8), rgba(198, 40, 40, 0.6));
+            color: #fff;
+            box-shadow: 0 4px 30px rgba(244, 67, 54, 0.25);
+        }
+
+        .connect-btn.disconnect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 40px rgba(244, 67, 54, 0.35);
+        }
+
+        .connect-btn.disconnect:active {
+            transform: translateY(0px) scale(0.98);
+        }
+
+        .connect-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .connect-btn .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============================================================
+           DEVICE INFO - GLASS
+           ============================================================ */
+        .device-info {
+            text-align: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(10px);
+            border-radius: 14px;
+            margin: 14px 0 18px 0;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .device-info.connected {
+            color: #81c784;
+            border-color: rgba(76, 175, 80, 0.12);
+            background: rgba(76, 175, 80, 0.04);
+        }
+
+        .device-info .name {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        /* ============================================================
+           TELEMETRY - GLASS CARDS
+           ============================================================ */
+        .telemetry {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 18px 12px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.03), transparent 60%);
+            pointer-events: none;
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.06);
+            transform: translateY(-2px);
+        }
+
+        .card .icon {
+            font-size: 28px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card .label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card .value {
+            font-size: 22px;
+            font-weight: 700;
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card.temp .value {
+            color: #ffa726;
+            text-shadow: 0 0 30px rgba(255, 167, 38, 0.1);
+        }
+
+        .card.humid .value {
+            color: #4fc3f7;
+            text-shadow: 0 0 30px rgba(79, 195, 247, 0.1);
+        }
+
+        .card .value.loading {
+            color: rgba(255, 255, 255, 0.15);
+            animation: pulse-text 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-text {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.2; }
+        }
+
+        /* ============================================================
+           SECTION TITLE - GLASS
+           ============================================================ */
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+        }
+
+        .section-title .line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, rgba(255,255,255,0.05), transparent);
+        }
+
+        /* ============================================================
+           CONTROLS - GLASS CARDS
+           ============================================================ */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .control {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 14px 10px;
+            border-radius: 14px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 70% 80%, rgba(255,255,255,0.02), transparent 60%);
+            pointer-events: none;
+        }
+
+        .control:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.06);
+            transform: translateY(-1px);
+        }
+
+        .control:active {
+            transform: scale(0.98);
+        }
+
+        .control .label {
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.7);
+            position: relative;
+            z-index: 1;
+        }
+
+        .control .btns {
+            display: flex;
+            gap: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .control .btns button {
+            flex: 1;
+            padding: 7px 4px;
+            border: none;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control .btns button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+            pointer-events: none;
+        }
+
+        .control .btns button:active {
+            transform: scale(0.93);
+        }
+
+        .control .btns button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-on {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            box-shadow: 0 2px 12px rgba(46, 125, 50, 0.2);
+        }
+
+        .btn-on:hover:not(:disabled) {
+            background: linear-gradient(135deg, #388e3c, #2e7d32);
+            box-shadow: 0 4px 20px rgba(46, 125, 50, 0.3);
+        }
+
+        .btn-off {
+            background: linear-gradient(135deg, #b71c1c, #880e4f);
+            box-shadow: 0 2px 12px rgba(183, 28, 28, 0.2);
+        }
+
+        .btn-off:hover:not(:disabled) {
+            background: linear-gradient(135deg, #c62828, #b71c1c);
+            box-shadow: 0 4px 20px rgba(183, 28, 28, 0.3);
+        }
+
+        .btn-open {
+            background: linear-gradient(135deg, #1565c0, #0d47a1);
+            box-shadow: 0 2px 12px rgba(21, 101, 192, 0.2);
+        }
+
+        .btn-open:hover:not(:disabled) {
+            background: linear-gradient(135deg, #1976d2, #1565c0);
+            box-shadow: 0 4px 20px rgba(21, 101, 192, 0.3);
+        }
+
+        .btn-close {
+            background: linear-gradient(135deg, #e65100, #bf360c);
+            box-shadow: 0 2px 12px rgba(230, 81, 0, 0.2);
+        }
+
+        .btn-close:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ef6c00, #e65100);
+            box-shadow: 0 4px 20px rgba(230, 81, 0, 0.3);
+        }
+
+        .control.full {
+            grid-column: span 2;
+        }
+
+        /* ============================================================
+           LOG - GLASS
+           ============================================================ */
+        .log {
+            margin-top: 16px;
+            padding: 12px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            font-size: 10px;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            max-height: 90px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.05) transparent;
+        }
+
+        .log::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .log::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 2px;
+        }
+
+        .log::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+        }
+
+        .log .entry {
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            display: flex;
+            gap: 8px;
+            align-items: baseline;
+        }
+
+        .log .entry .time {
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 9px;
+            min-width: 50px;
+            font-weight: 400;
+        }
+
+        .log .entry .msg {
+            color: rgba(255, 255, 255, 0.4);
+            word-break: break-all;
+            font-weight: 400;
+        }
+
+        .log .entry .msg.success {
+            color: #66bb6a;
+        }
+
+        .log .entry .msg.error {
+            color: #ef5350;
+        }
+
+        .log .entry .msg.info {
+            color: #64b5f6;
+        }
+
+        .log .entry .msg.warning {
+            color: #ffca28;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 400px) {
+            .container {
+                padding: 20px 16px;
+                border-radius: 24px;
+            }
+
+            .header-left h1 {
+                font-size: 17px;
+            }
+
+            .header-left .logo-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 18px;
+            }
+
+            .status-badge {
+                font-size: 9px;
+                padding: 4px 10px;
+            }
+
+            .card .value {
+                font-size: 18px;
+            }
+
+            .card .icon {
+                font-size: 22px;
+            }
+
+            .control .btns button {
+                font-size: 9px;
+                padding: 6px 2px;
+            }
+
+            .control .label {
+                font-size: 10px;
+            }
+        }
+
+        @media (min-width: 600px) {
+            .container {
+                padding: 36px 32px;
+                border-radius: 40px;
+            }
+
+            .card {
+                padding: 24px 16px;
+            }
+
+            .card .value {
+                font-size: 28px;
+            }
+
+            .control {
+                padding: 18px 14px;
+            }
+
+            .control .btns button {
+                padding: 9px 6px;
+                font-size: 11px;
+            }
+
+            .telemetry {
+                gap: 16px;
+            }
+        }
+
+        /* ============================================================
+           BROWSER NOT SUPPORTED
+           ============================================================ */
+        .not-supported {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .not-supported .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .not-supported h2 {
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .not-supported p {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .not-supported .browsers {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .not-supported .browsers span {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    APP
+    ============================================================ -->
+    <div class="container" id="app">
+        
+        <!-- Browser Not Supported -->
+        <div class="not-supported" id="notSupported">
+            <div class="icon">🌐</div>
+            <h2>Web Bluetooth Not Supported</h2>
+            <p>This app requires Web Bluetooth. Please use:</p>
+            <div class="browsers">
+                <span>🟢 Chrome 80+</span>
+                <span>🔵 Edge 80+</span>
+                <span>🟠 Opera 67+</span>
+            </div>
+            <p style="margin-top:12px;font-size:12px;color:rgba(255,255,255,0.2);">
+                Available on Android, Windows, macOS, and Linux
+            </p>
+        </div>
+
+        <!-- Main App -->
+        <div id="mainApp">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <div class="logo-icon">🏠</div>
+                    <h1>HOMAT</h1>
+                </div>
+                <div class="status-badge disconnected" id="statusBadge">
+                    <span class="dot"></span>
+                    <span id="statusText">Disconnected</span>
+                </div>
+            </div>
+
+            <!-- Connect Button -->
+            <button class="connect-btn connect" id="connectBtn">
+                <span id="btnIcon">🔌</span>
+                <span id="btnText">Connect to ESP32</span>
+            </button>
+
+            <!-- Device Info -->
+            <div class="device-info" id="deviceInfo">
+                💡 Tap "Connect" to pair with your ESP32
+            </div>
+
+            <!-- Telemetry -->
+            <div class="telemetry">
+                <div class="card temp">
+                    <div class="icon">🌡️</div>
+                    <div class="label">Temperature</div>
+                    <div class="value loading" id="temperature">--°C</div>
+                </div>
+                <div class="card humid">
+                    <div class="icon">💧</div>
+                    <div class="label">Humidity</div>
+                    <div class="value loading" id="humidity">--%</div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="section-title">
+                <span>⚡ Controls</span>
+                <span class="line"></span>
+            </div>
+
+            <div class="controls">
+                <!-- Light -->
+                <div class="control">
+                    <div class="label">💡 Light</div>
+                    <div class="btns">
+                        <button class="btn-on" data-cmd="light_on" disabled>ON</button>
+                        <button class="btn-off" data-cmd="light_off" disabled>OFF</button>
+                    </div>
+                </div>
+
+                <!-- Fan -->
+                <div class="control">
+                    <div class="label">🌬️ Fan</div>
+                    <div class="btns">
+                        <button class="btn-on" data-cmd="fan_on" disabled>ON</button>
+                        <button class="btn-off" data-cmd="fan_off" disabled>OFF</button>
+                    </div>
+                </div>
+
+                <!-- Pump -->
+                <div class="control">
+                    <div class="label">💧 Pump</div>
+                    <div class="btns">
+                        <button class="btn-on" data-cmd="pump_on" disabled>ON</button>
+                        <button class="btn-off" data-cmd="pump_off" disabled>OFF</button>
+                    </div>
+                </div>
+
+                <!-- Door -->
+                <div class="control">
+                    <div class="label">🚪 Door</div>
+                    <div class="btns">
+                        <button class="btn-open" data-cmd="door_open" disabled>OPEN</button>
+                        <button class="btn-close" data-cmd="door_close" disabled>CLOSE</button>
+                    </div>
+                </div>
+
+                <!-- Window -->
+                <div class="control full">
+                    <div class="label">🪟 Window</div>
+                    <div class="btns">
+                        <button class="btn-open" data-cmd="window_open" disabled>OPEN</button>
+                        <button class="btn-close" data-cmd="window_close" disabled>CLOSE</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Log -->
+            <div class="log" id="log">
+                <div class="entry">
+                    <span class="time">init</span>
+                    <span class="msg info">📡 Ready to connect to ESP32</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT - FIXED with Command Queue
+    ============================================================ -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ============================================================
+            // CONFIGURATION
+            // ============================================================
+            const CONFIG = {
+                SERVICE_UUID: "4fafc201-1fb5-459e-8fcc-c5c9c331914b",
+                CHARACTERISTIC_UUID: "beb5483e-36e1-4688-b7f5-ea07361b26a8",
+                DEVICE_NAME: "ESP32_SMART_HOME_MCU",
+                COMMAND_DELAY: 300 // milliseconds between commands
+            };
+
+            // ============================================================
+            // STATE
+            // ============================================================
+            let state = {
+                device: null,
+                server: null,
+                service: null,
+                characteristic: null,
+                isConnected: false,
+                isConnecting: false,
+                deviceName: '',
+                isSending: false,
+                commandQueue: [],
+                lastCommandTime: 0
+            };
+
+            // ============================================================
+            // DOM REFS
+            // ============================================================
+            const $ = (id) => document.getElementById(id);
+            const dom = {
+                statusBadge: $('statusBadge'),
+                statusText: $('statusText'),
+                connectBtn: $('connectBtn'),
+                btnIcon: $('btnIcon'),
+                btnText: $('btnText'),
+                deviceInfo: $('deviceInfo'),
+                temperature: $('temperature'),
+                humidity: $('humidity'),
+                log: $('log'),
+                notSupported: $('notSupported'),
+                mainApp: $('mainApp'),
+                controls: document.querySelectorAll('[data-cmd]')
+            };
+
+            // ============================================================
+            // LOGGING
+            // ============================================================
+            function addLog(msg, type = 'info') {
+                const time = new Date().toLocaleTimeString();
+                const entry = document.createElement('div');
+                entry.className = 'entry';
+                entry.innerHTML = `
+                            <span class="time">${time}</span>
+                            <span class="msg ${type}">${msg}</span>
+                        `;
+                dom.log.appendChild(entry);
+                dom.log.scrollTop = dom.log.scrollHeight;
+
+                while (dom.log.children.length > 50) {
+                    dom.log.removeChild(dom.log.firstChild);
+                }
+            }
+
+            // ============================================================
+            // UI UPDATE
+            // ============================================================
+            function updateUI() {
+                const connected = state.isConnected;
+                const connecting = state.isConnecting;
+
+                if (connecting) {
+                    dom.statusBadge.className = 'status-badge connecting';
+                    dom.statusText.textContent = 'Connecting...';
+                } else if (connected) {
+                    dom.statusBadge.className = 'status-badge connected';
+                    dom.statusText.textContent = 'Connected';
+                } else {
+                    dom.statusBadge.className = 'status-badge disconnected';
+                    dom.statusText.textContent = 'Disconnected';
+                }
+
+                if (connecting) {
+                    dom.connectBtn.className = 'connect-btn connect';
+                    dom.connectBtn.disabled = true;
+                    dom.btnIcon.textContent = '⏳';
+                    dom.btnText.innerHTML = '<span class="spinner"></span> Connecting...';
+                } else if (connected) {
+                    dom.connectBtn.className = 'connect-btn disconnect';
+                    dom.connectBtn.disabled = false;
+                    dom.btnIcon.textContent = '🔌';
+                    dom.btnText.textContent = 'Disconnect';
+                } else {
+                    dom.connectBtn.className = 'connect-btn connect';
+                    dom.connectBtn.disabled = false;
+                    dom.btnIcon.textContent = '🔌';
+                    dom.btnText.textContent = 'Connect to ESP32';
+                }
+
+                // Disable controls if not connected or sending
+                dom.controls.forEach(btn => {
+                    btn.disabled = !connected || state.isSending;
+                });
+
+                if (connected && state.deviceName) {
+                    dom.deviceInfo.className = 'device-info connected';
+                    dom.deviceInfo.innerHTML = `✅ Connected to <span class="name">${state.deviceName}</span>`;
+                } else if (connecting) {
+                    dom.deviceInfo.className = 'device-info';
+                    dom.deviceInfo.textContent = '⏳ Connecting to ESP32...';
+                } else {
+                    dom.deviceInfo.className = 'device-info';
+                    dom.deviceInfo.textContent = '💡 Tap "Connect" to pair with your ESP32';
+                }
+
+                if (!connected && !connecting) {
+                    dom.temperature.className = 'value loading';
+                    dom.temperature.textContent = '--°C';
+                    dom.humidity.className = 'value loading';
+                    dom.humidity.textContent = '--%';
+                } else if (connected) {
+                    dom.temperature.className = 'value';
+                    dom.humidity.className = 'value';
+                }
+            }
+
+            // ============================================================
+            // COMMAND QUEUE - FIXES THE BUTTON COLLISION ISSUE
+            // ============================================================
+            async function sendCommand(command) {
+                if (!state.characteristic || !state.isConnected) {
+                    addLog('⚠️ Not connected to ESP32', 'error');
+                    return;
+                }
+
+                // Add command to queue
+                state.commandQueue.push(command);
+                processQueue();
+            }
+
+            async function processQueue() {
+                // If already sending or queue is empty, return
+                if (state.isSending || state.commandQueue.length === 0) return;
+
+                // Check if enough time has passed since last command
+                const now = Date.now();
+                if (now - state.lastCommandTime < CONFIG.COMMAND_DELAY) {
+                    // Wait a bit and try again
+                    setTimeout(processQueue, 100);
+                    return;
+                }
+
+                state.isSending = true;
+                const command = state.commandQueue.shift();
+
+                try {
+                    // Check connection
+                    if (!state.device || !state.device.gatt || !state.device.gatt.connected) {
+                        addLog('⚠️ Device disconnected. Please reconnect.', 'error');
+                        disconnectESP32();
+                        state.isSending = false;
+                        return;
+                    }
+
+                    // Send the command
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(command);
+                    await state.characteristic.writeValue(data);
+                    
+                    // Update UI - disable buttons during send
+                    dom.controls.forEach(btn => {
+                        btn.disabled = true;
+                    });
+
+                    addLog(`📤 ${command}`, 'success');
+                    state.lastCommandTime = Date.now();
+
+                    // Wait for acknowledgment or just delay
+                    await new Promise(resolve => setTimeout(resolve, 200));
+
+                } catch (e) {
+                    addLog(`❌ Failed: ${e.message}`, 'error');
+                    console.error('Send error:', e);
+
+                    if (e.message.includes('disconnected')) {
+                        disconnectESP32();
+                    }
+                } finally {
+                    state.isSending = false;
+                    
+                    // Re-enable buttons
+                    dom.controls.forEach(btn => {
+                        btn.disabled = !state.isConnected;
+                    });
+
+                    // Process next command in queue
+                    if (state.commandQueue.length > 0) {
+                        setTimeout(processQueue, 100);
+                    }
+                }
+            }
+
+            // ============================================================
+            // CONNECT / DISCONNECT
+            // ============================================================
+            async function connectToESP32() {
+                if (state.isConnecting) return;
+
+                if (state.isConnected) {
+                    await disconnectESP32();
+                    return;
+                }
+
+                try {
+                    state.isConnecting = true;
+                    updateUI();
+                    addLog('🔍 Scanning for ESP32...', 'info');
+
+                    if (!navigator.bluetooth) {
+                        throw new Error('Web Bluetooth not supported. Use Chrome or Edge.');
+                    }
+
+                    state.device = await navigator.bluetooth.requestDevice({
+                        filters: [
+                            { name: CONFIG.DEVICE_NAME }
+                        ],
+                        optionalServices: [CONFIG.SERVICE_UUID]
+                    });
+
+                    state.deviceName = state.device.name || 'ESP32 Device';
+                    addLog(`📡 Found: ${state.deviceName}`, 'success');
+
+                    state.server = await state.device.gatt.connect();
+                    addLog('🔗 GATT Connected', 'success');
+
+                    state.service = await state.server.getPrimaryService(CONFIG.SERVICE_UUID);
+                    addLog('📦 Service found', 'success');
+
+                    state.characteristic = await state.service.getCharacteristic(CONFIG.CHARACTERISTIC_UUID);
+                    addLog('📦 Characteristic found', 'success');
+
+                    await state.characteristic.startNotifications();
+                    state.characteristic.addEventListener('characteristicvaluechanged', handleData);
+                    addLog('📨 Notifications enabled', 'success');
+
+                    state.device.addEventListener('gattserverdisconnected', () => {
+                        addLog('⚠️ GATT server disconnected', 'warning');
+                        if (state.isConnected) {
+                            disconnectESP32();
+                        }
+                    });
+
+                    state.isConnecting = false;
+                    state.isConnected = true;
+                    updateUI();
+                    addLog('🎉 Ready to control!', 'success');
+
+                } catch (error) {
+                    state.isConnecting = false;
+                    addLog(`❌ Error: ${error.message}`, 'error');
+                    console.error('Connection error:', error);
+                    updateUI();
+
+                    if (error.message.includes('No matching device')) {
+                        addLog('💡 Make sure ESP32 is powered on and in range', 'warning');
+                    } else if (error.message.includes('canceled')) {
+                        addLog('⏹️ Connection canceled by user', 'warning');
+                    }
+                }
+            }
+
+            async function disconnectESP32() {
+                try {
+                    if (state.characteristic) {
+                        try {
+                            await state.characteristic.stopNotifications();
+                        } catch (e) { /* ignore */ }
+                    }
+                    if (state.device && state.device.gatt) {
+                        await state.device.gatt.disconnect();
+                    }
+                } catch (e) {
+                    console.log('Disconnect error:', e);
+                }
+
+                // Clear command queue
+                state.commandQueue = [];
+                state.isSending = false;
+
+                state.device = null;
+                state.server = null;
+                state.service = null;
+                state.characteristic = null;
+                state.isConnecting = false;
+                state.isConnected = false;
+                state.deviceName = '';
+
+                updateUI();
+                addLog('🔌 Disconnected', 'info');
+            }
+
+            // ============================================================
+            // HANDLE DATA
+            // ============================================================
+            function handleData(event) {
+                try {
+                    const value = event.target.value;
+                    const decoder = new TextDecoder('utf-8');
+                    const raw = decoder.decode(value);
+                    addLog(`📥 ${raw}`, 'info');
+
+                    // Check for acknowledgment
+                    if (raw.startsWith('ACK:')) {
+                        const cmd = raw.substring(4);
+                        addLog(`✅ Acknowledged: ${cmd}`, 'success');
+                        return;
+                    }
+
+                    // Check for error
+                    if (raw.startsWith('ERROR:')) {
+                        const error = raw.substring(6);
+                        addLog(`❌ Error: ${error}`, 'error');
+                        return;
+                    }
+
+                    // Parse telemetry
+                    if (raw.startsWith('T:')) {
+                        const parts = raw.split(',');
+                        let temp = null, humid = null;
+                        for (const part of parts) {
+                            const [key, val] = part.split(':');
+                            if (key === 'T') temp = parseFloat(val);
+                            if (key === 'H') humid = parseFloat(val);
+                        }
+                        if (temp !== null) {
+                            dom.temperature.className = 'value';
+                            dom.temperature.textContent = `${temp.toFixed(1)}°C`;
+                        }
+                        if (humid !== null) {
+                            dom.humidity.className = 'value';
+                            dom.humidity.textContent = `${humid.toFixed(1)}%`;
+                        }
+                        if (temp !== null && humid !== null) {
+                            addLog(`🌡️ ${temp.toFixed(1)}°C • 💧 ${humid.toFixed(1)}%`, 'success');
+                        }
+                    }
+                } catch (e) {
+                    console.error('Parse error:', e);
+                }
+            }
+
+            // ============================================================
+            // EVENT LISTENERS
+            // ============================================================
+            dom.connectBtn.addEventListener('click', connectToESP32);
+
+            dom.controls.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const cmd = btn.dataset.cmd;
+                    // Disable the button immediately
+                    btn.disabled = true;
+                    sendCommand(cmd);
+                    // Re-enable after a delay (handled by the queue)
+                    setTimeout(() => {
+                        btn.disabled = !state.isConnected || state.isSending;
+                    }, 500);
+                });
+            });
+
+            // ============================================================
+            // CHECK BROWSER
+            // ============================================================
+            function checkBrowser() {
+                if (!navigator.bluetooth) {
+                    dom.notSupported.style.display = 'block';
+                    dom.mainApp.style.display = 'none';
+                    return false;
+                }
+
+                const isSecure = window.location.protocol === 'https:' ||
+                    window.location.hostname === 'localhost' ||
+                    window.location.hostname === '127.0.0.1';
+
+                if (!isSecure) {
+                    addLog('⚠️ Not running on HTTPS/localhost', 'warning');
+                    addLog('📌 Use Live Server or localhost', 'warning');
+                } else {
+                    addLog('✅ Web Bluetooth supported!', 'success');
+                }
+                return true;
+            }
+
+            // ============================================================
+            // KEYBOARD SHORTCUTS
+            // ============================================================
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.shiftKey && e.key === 'C') {
+                    e.preventDefault();
+                    connectToESP32();
+                }
+                if (e.ctrlKey && e.shiftKey && e.key === 'L') {
+                    e.preventDefault();
+                    dom.log.innerHTML = '';
+                    addLog('🧹 Log cleared', 'info');
+                }
+            });
+
+            // ============================================================
+            // INIT
+            // ============================================================
+            function init() {
+                const supported = checkBrowser();
+                if (supported) {
+                    dom.mainApp.style.display = 'block';
+                    dom.notSupported.style.display = 'none';
+                    updateUI();
+                    addLog('📡 Ready to connect', 'info');
+                    console.log('🏠 HOMAT Glass Edition loaded');
+                    console.log('📌 Shortcuts: Ctrl+Shift+C = Connect, Ctrl+Shift+L = Clear log');
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+
+        })();
+    </script>
+</body>
+</html>
